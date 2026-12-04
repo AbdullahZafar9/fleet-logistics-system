@@ -1,0 +1,30 @@
+flowchart TB
+  subgraph Browser["Browser"]
+    UI["Next.js App Router<br/>React Server + Client Components"]
+    Viz["Recharts dashboards<br/>Leaflet live map"]
+  end
+
+  subgraph NextServer["Next.js server (Node.js)"]
+    Proxy["proxy.ts<br/>JWT verification + route guard"]
+    Pages["Server Components<br/>Prisma reads + role scoping"]
+    API["Route Handlers /api/*<br/>Zod validation · RBAC · business rules"]
+  end
+
+  subgraph Data["Data & integrations"]
+    DB[("Supabase PostgreSQL")]
+    Prisma["Prisma ORM<br/>transactions + indexes"]
+    Excel["ExcelJS<br/>XLSX exports"]
+    SMTP["Nodemailer / SMTP<br/>(optional alerts)"]
+  end
+
+  UI -->|HTTPS + httpOnly cookie| Proxy
+  Proxy --> Pages
+  Proxy --> API
+  UI -->|fetch / router.refresh| API
+  Viz -->|/api/trips/live| API
+  Pages --> Prisma
+  API --> Prisma
+  Prisma --> DB
+  API --> Excel
+  API -.-> SMTP
+  Browser -.->|OpenStreetMap tiles| OSM["OpenStreetMap"]

@@ -1,0 +1,288 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  DISPATCHER
+  DRIVER
+}
+
+enum DriverStatus {
+  AVAILABLE
+  ON_TRIP
+  ON_LEAVE
+  INACTIVE
+}
+
+enum VehicleType {
+  TRUCK
+  VAN
+  PICKUP
+  TRAILER
+  BUS
+  MINI_TRUCK
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  ON_TRIP
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum TripStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenanceType {
+  PREVENTIVE
+  REPAIR
+  INSPECTION
+  OIL_CHANGE
+  TYRES
+  OTHER
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+  CANCELLED
+}
+
+enum NotificationType {
+  MAINTENANCE_DUE
+  MAINTENANCE_OVERDUE
+  TRIP_ASSIGNED
+  TRIP_STATUS
+  GENERAL
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(DRIVER)
+  phone        String?
+  avatarUrl    String?
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  driverProfile      DriverProfile?
+  tripsCreated       Trip[]              @relation("TripCreatedBy")
+  fuelLogs           FuelLog[]           @relation("FuelLogCreatedBy")
+  maintenanceCreated Maintenance[]       @relation("MaintenanceCreatedBy")
+  notifications      Notification[]
+  statusChanges      TripStatusHistory[] @relation("StatusChangedBy")
+
+  @@index([role])
+  @@map("users")
+}
+
+model DriverProfile {
+  id               String       @id @default(cuid())
+  userId           String       @unique
+  licenseNumber    String       @unique
+  licenseExpiry    DateTime
+  phone            String
+  address          String?
+  emergencyContact String?
+  status           DriverStatus @default(AVAILABLE)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trips Trip[]
+
+  @@index([status])
+  @@map("driver_profiles")
+}
+
+model Vehicle {
+  id              String        @id @default(cuid())
+  plateNumber     String        @unique
+  type            VehicleType
+  make            String
+  model           String
+  year            Int
+  capacityKg      Int
+  odometerKm      Int           @default(0)
+  status          VehicleStatus @default(AVAILABLE)
+  imageUrl        String?
+  insuranceExpiry DateTime?
+  lastServiceAt   DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  trips       Trip[]
+  fuelLogs    FuelLog[]
+  maintenance Maintenance[]
+
+  @@index([status])
+  @@map("vehicles")
+}
+
+model Trip {
+  id                 String     @id @default(cuid())
+  tripNumber         String     @unique
+  vehicleId          String
+  driverId           String
+  createdById        String
+  originName         String
+  originAddress      String?
+  originLat          Float
+  originLng          Float
+  destinationName    String
+  destinationAddress String?
+  destinationLat     Float
+  destinationLng     Float
+  currentLat         Float?
+  currentLng         Float?
+  status             TripStatus @default(SCHEDULED)
+  scheduledStart     DateTime
+  startedAt          DateTime?
+  completedAt        DateTime?
+  distanceKm         Float?
+  cargoDescription   String?
+  cargoWeightKg      Float?
+  notes              String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  vehicle       Vehicle             @relation(fields: [vehicleId], references: [id])
+  driver        DriverProfile       @relation(fields: [driverId], references: [id])
+  createdBy     User                @relation("TripCreatedBy", fields: [createdById], references: [id])
+  locations     TripLocation[]
+  fuelLogs      FuelLog[]
+  deliveryProof DeliveryProof?
+  statusHistory TripStatusHistory[]
+
+  @@index([status])
+  @@index([driverId])
+  @@index([vehicleId])
+  @@index([scheduledStart])
+  @@map("trips")
+}
+
+model TripLocation {
+  id         String   @id @default(cuid())
+  tripId     String
+  lat        Float
+  lng        Float
+  speedKph   Float?
+  recordedAt DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, recordedAt])
+  @@map("trip_locations")
+}
+
+model FuelLog {
+  id            String   @id @default(cuid())
+  vehicleId     String
+  tripId        String?
+  createdById   String
+  logDate       DateTime
+  liters        Float
+  pricePerLiter Float
+  totalCost     Float
+  odometerKm    Int
+  stationName   String?
+  receiptUrl    String?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id])
+  trip      Trip?   @relation(fields: [tripId], references: [id])
+  createdBy User    @relation("FuelLogCreatedBy", fields: [createdById], references: [id])
+
+  @@index([vehicleId, logDate])
+  @@index([tripId])
+  @@map("fuel_logs")
+}
+
+model Maintenance {
+  id            String            @id @default(cuid())
+  vehicleId     String
+  createdById   String?
+  type          MaintenanceType
+  description   String
+  scheduledDate DateTime
+  completedDate DateTime?
+  cost          Float?
+  vendor        String?
+  odometerKm    Int?
+  status        MaintenanceStatus @default(SCHEDULED)
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id])
+  createdBy User?   @relation("MaintenanceCreatedBy", fields: [createdById], references: [id])
+
+  @@index([vehicleId, status])
+  @@index([scheduledDate])
+  @@map("maintenance")
+}
+
+model DeliveryProof {
+  id             String   @id @default(cuid())
+  tripId         String   @unique
+  recipientName  String
+  recipientPhone String?
+  signatureUrl   String?
+  photoUrl       String?
+  deliveredAt    DateTime
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@map("delivery_proofs")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model TripStatusHistory {
+  id          String     @id @default(cuid())
+  tripId      String
+  status      TripStatus
+  changedById String?
+  note        String?
+  createdAt   DateTime   @default(now())
+
+  trip      Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  changedBy User? @relation("StatusChangedBy", fields: [changedById], references: [id])
+
+  @@index([tripId, createdAt])
+  @@map("trip_status_history")
+}

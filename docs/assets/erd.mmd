@@ -1,0 +1,163 @@
+erDiagram
+    users {
+        string id PK
+        string name
+        string email UK
+        string passwordHash
+        Role role
+        string phone
+        boolean isActive
+        datetime lastLoginAt
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    driver_profiles {
+        string id PK
+        string userId FK,UK
+        string licenseNumber UK
+        datetime licenseExpiry
+        string phone
+        string address
+        string emergencyContact
+        DriverStatus status
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    vehicles {
+        string id PK
+        string plateNumber UK
+        VehicleType type
+        string make
+        string model
+        int year
+        int capacityKg
+        int odometerKm
+        VehicleStatus status
+        string imageUrl
+        datetime insuranceExpiry
+        datetime lastServiceAt
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    trips {
+        string id PK
+        string tripNumber UK
+        string vehicleId FK
+        string driverId FK
+        string createdById FK
+        string originName
+        string originAddress
+        float originLat
+        float originLng
+        string destinationName
+        string destinationAddress
+        float destinationLat
+        float destinationLng
+        float currentLat
+        float currentLng
+        TripStatus status
+        datetime scheduledStart
+        datetime startedAt
+        datetime completedAt
+        float distanceKm
+        string cargoDescription
+        float cargoWeightKg
+        string notes
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    trip_locations {
+        string id PK
+        string tripId FK
+        float lat
+        float lng
+        float speedKph
+        datetime recordedAt
+    }
+
+    fuel_logs {
+        string id PK
+        string vehicleId FK
+        string tripId FK
+        string createdById FK
+        datetime logDate
+        float liters
+        float pricePerLiter
+        float totalCost
+        int odometerKm
+        string stationName
+        string receiptUrl
+        string notes
+        datetime createdAt
+    }
+
+    maintenance {
+        string id PK
+        string vehicleId FK
+        string createdById FK
+        MaintenanceType type
+        string description
+        datetime scheduledDate
+        datetime completedDate
+        float cost
+        string vendor
+        int odometerKm
+        MaintenanceStatus status
+        string notes
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    delivery_proofs {
+        string id PK
+        string tripId FK,UK
+        string recipientName
+        string recipientPhone
+        string signatureUrl
+        string photoUrl
+        datetime deliveredAt
+        string notes
+        datetime createdAt
+    }
+
+    notifications {
+        string id PK
+        string userId FK
+        NotificationType type
+        string title
+        string message
+        string link
+        boolean isRead
+        datetime createdAt
+    }
+
+    trip_status_history {
+        string id PK
+        string tripId FK
+        string status
+        string changedById FK
+        string note
+        datetime createdAt
+    }
+
+    users ||--o| driver_profiles : "has profile"
+    users ||--o{ trips : "creates"
+    users ||--o{ fuel_logs : "logs"
+    users ||--o{ maintenance : "creates"
+    users ||--o{ notifications : "receives"
+    users ||--o{ trip_status_history : "changes"
+
+    driver_profiles ||--o{ trips : "drives"
+
+    vehicles ||--o{ trips : "is assigned"
+    vehicles ||--o{ fuel_logs : "consumes"
+    vehicles ||--o{ maintenance : "undergoes"
+
+    trips ||--o{ trip_locations : "tracks"
+    trips ||--o{ fuel_logs : "incurs"
+    trips ||--o{ trip_status_history : "records"
+    trips ||--o| delivery_proofs : "proves"

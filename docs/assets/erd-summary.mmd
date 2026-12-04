@@ -1,0 +1,24 @@
+flowchart LR
+  U["<b>User</b><br/>id PK<br/>email UQ<br/>role<br/>isActive"]
+  DP["<b>DriverProfile</b><br/>id PK<br/>userId FK · UQ<br/>licenseNumber UQ<br/>status"]
+  V["<b>Vehicle</b><br/>id PK<br/>plateNumber UQ<br/>type<br/>status"]
+  T["<b>Trip</b><br/>id PK<br/>tripNumber UQ<br/>vehicleId FK<br/>driverId FK<br/>createdById FK<br/>status"]
+  TL["<b>TripLocation</b><br/>id PK<br/>tripId FK<br/>lat · lng<br/>recordedAt"]
+  FL["<b>FuelLog</b><br/>id PK<br/>vehicleId FK<br/>tripId FK<br/>liters · totalCost"]
+  M["<b>Maintenance</b><br/>id PK<br/>vehicleId FK<br/>type · cost<br/>status"]
+  P["<b>DeliveryProof</b><br/>id PK<br/>tripId FK · UQ<br/>recipientName<br/>deliveredAt"]
+  N["<b>Notification</b><br/>id PK<br/>userId FK<br/>type · isRead"]
+  H["<b>TripStatusHistory</b><br/>id PK<br/>tripId FK<br/>status · createdAt"]
+
+  U --- DP
+  U --> T
+  U --> N
+  U --> H
+  DP --> T
+  V --> T
+  V --> FL
+  V --> M
+  T --> TL
+  T --> FL
+  T --> P
+  T --> H

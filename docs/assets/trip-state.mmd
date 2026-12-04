@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> SCHEDULED: Dispatch<br/>(vehicle + driver reserved)
+  SCHEDULED --> IN_PROGRESS: Start trip<br/>(resources ON_TRIP)
+  SCHEDULED --> CANCELLED: Cancel
+  IN_PROGRESS --> COMPLETED: Complete delivery<br/>(proof + release)
+  IN_PROGRESS --> CANCELLED: Cancel
+  COMPLETED --> [*]
+  CANCELLED --> [*]
