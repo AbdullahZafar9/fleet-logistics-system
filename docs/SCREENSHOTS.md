@@ -32,6 +32,8 @@ Recommended filenames and the exact state to capture:
 
 Optional extras: `09-driver-dashboard.png`, `10-mobile-dashboard.png`, `11-excel-export.png`.
 
+**Captured set (5 December 2026):** all eight primary shots plus `03b-add-vehicle-dialog.png`, `08b-role-permissions.png` and `09-driver-dashboard.png` are stored in `docs/screenshots/`. They were captured with headless Chrome at 1440×900 against the seeded database. The admin dashboard, vehicle table and users table use a CSS zoom (0.70–0.82) so all rows and charts fit the 1440×900 frame; the images themselves remain 1440×900.
+
 Before every session:
 
 ```bash

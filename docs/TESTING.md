@@ -69,7 +69,7 @@ Seed facts used by the tests:
 | AUTH-03 | Valid driver login | Sign in as `driver1` | Driver dashboard; no Vehicles/Drivers/Maintenance/Reports/Users/Map nav items |
 | AUTH-04 | Invalid password | Use `admin@fleetflow.pk` + `wrong` | Inline error `Invalid email or password.`; stays on `/login`; no cookie set |
 | AUTH-05 | Unknown email | Use `nobody@fleetflow.pk` | Same generic invalid-credentials error (no account enumeration) |
-| AUTH-06 | Inactive account | Deactivate a test account as admin, then try to sign in | `403` message that the account is deactivated |
+| AUTH-06 | Inactive account | Deactivate a test account as admin, then try to sign in | Same generic `401 Invalid email or password.` response; no session cookie (avoids account enumeration) |
 | AUTH-07 | Session persistence | Sign in, refresh the page, open a new tab | Session remains for 7 days; no redirect to login |
 | AUTH-08 | Logout | Click avatar → Sign out | Redirect to `/login`; protected URL redirects back to login |
 | AUTH-09 | Deep-link guard | While signed out, open `/reports` | Redirect to `/login` |
@@ -275,7 +275,28 @@ Verify:
 
 ---
 
-## 15. Regression smoke script (5 minutes)
+## 15. Executed verification (5 December 2026)
+
+The following checks were run against the seeded Supabase database with the production server (`npm run build && npm run start`).
+
+| Area | Executed checks | Result |
+| --- | --- | --- |
+| Static | `npm run typecheck`, `npm run lint`, `npm run build` | All exit `0`; 26 routes compiled |
+| Auth | Admin, dispatcher and driver login; cookie session; logout | All pass |
+| RBAC | Driver on `/api/users` and `/api/reports/export` | `403` for both |
+| Users | Create dispatcher → sign in → deactivate → sign-in blocked → delete | `201`, `200`, `200`, `401`, `200`; admin self-deactivation `409` |
+| Dispatch | Dispatcher created `TRP-2026-019` (Karachi → Lahore, HYD-5521, Zain Abbas) and logged 100 L @ Rs 285 | Trip and fuel log created; availability validation held |
+| Trips | Driver opens own trip vs another driver's trip; sends GPS ping; completes delivery with proof | Own trip `200`, other trip `404`, ping `201`, proof stored, vehicle/driver released |
+| Maintenance | Start job then complete with cost | Vehicle moves `MAINTENANCE` → `AVAILABLE`; completion date and cost saved |
+| Reports | Export trips, fuel and maintenance workbooks; unknown type | Three valid XLSX downloads (7.5–8.2 KB); unknown type `400` |
+| Notifications | List unread, mark all read, repeat | `3` unread → `0`; second PATCH idempotent |
+| Screenshots | Capture all eight primary shots at 1440×900 | Captured; see `docs/screenshots/` |
+
+Smoke-test records were removed afterwards and the seed state was restored (18 trips, 11 fuel logs, `TRP-2026-011` in progress, `KHI-9012` overdue maintenance). Run `npm run db:seed` before a demo to guarantee this state.
+
+---
+
+## 16. Regression smoke script (5 minutes)
 
 1. Sign in as dispatcher.
 2. Create a trip 3 days out with an available vehicle/driver.
@@ -288,7 +309,7 @@ Verify:
 
 ---
 
-## 16. Known constraints
+## 17. Known constraints
 
 - Supabase free-tier projects pause after inactivity; wake the project before a demo.
 - Maps use public OpenStreetMap tiles and require internet access.

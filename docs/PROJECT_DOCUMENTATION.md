@@ -556,7 +556,7 @@ npm run dev
 ### 9.2 Supabase configuration
 
 1. Create a project in the region closest to the users.
-2. Copy the pooled connection string (port 6543) to `DATABASE_URL` with `pgbouncer=true&connection_limit=1`.
+2. Copy the pooled connection string (port 6543) to `DATABASE_URL` with `pgbouncer=true&connection_limit=5&sslmode=require`.
 3. Copy the direct connection string (port 5432) to `DIRECT_URL`.
 4. Generate `JWT_SECRET` with 48 random bytes.
 5. Run schema push and seed from the local machine.
@@ -606,9 +606,43 @@ npm run dev
 4. **Cost control:** fuel logged with computed totals and odometer sync → maintenance scheduled → vehicle locked out of dispatch while in the workshop → reports show cost and efficiency.
 5. **Governance:** admin manages users/roles, deactivates accounts, reviews notifications and downloads audit workbooks.
 
-### 10.3 Screenshots
+### 10.3 Screenshot gallery
 
-Screenshots are stored in `docs/screenshots/` and cover login, dashboard, vehicles, trip detail, live map, maintenance, reports and users/roles. See [`SCREENSHOTS.md`](SCREENSHOTS.md) for the capture guide.
+The captured set is stored in `docs/screenshots/` at 1440×900. The capture checklist is in [`SCREENSHOTS.md`](SCREENSHOTS.md).
+
+![Login with demo role autofill](screenshots/01-login.png)
+
+*Figure 10.1 — Sign-in screen with the three demo-role autofill chips and httpOnly JWT session messaging.*
+
+![Admin operations dashboard](screenshots/02-dashboard-admin.png)
+
+*Figure 10.2 — Admin dashboard: fleet KPIs, overdue-maintenance alert, trip-volume and fuel-spend charts, fleet status donut and maintenance radar.*
+
+![Vehicle registry](screenshots/03-vehicles.png)
+
+*Figure 10.3 — Vehicle registry with eight seeded vehicles, capacity, odometer, insurance warnings and the add/edit dialog.*
+
+![Trip detail with live route](screenshots/04-trip-detail.png)
+
+*Figure 10.4 — In-progress trip TRP-2026-011: route map, pickup/drop-off cards, dispatch summary and trip lifecycle actions.*
+
+![Live fleet map](screenshots/05-live-map.png)
+
+*Figure 10.5 — Live map with both moving vehicles, route polyline and the selected Karachi → Islamabad trip.*
+
+![Maintenance board](screenshots/06-maintenance.png)
+
+*Figure 10.6 — Maintenance board with the overdue banner, workshop KPIs and the row action menu (edit, start, cancel, delete).*
+
+![Reports and exports](screenshots/07-reports.png)
+
+*Figure 10.7 — Reports: completion rate, distance, fuel efficiency and operating cost, three charts and Excel download cards.*
+
+![Users and roles](screenshots/08-users-roles.png)
+
+*Figure 10.8 — Users and roles: all eight accounts with role chips; the role-permission cards are shown in full in `docs/screenshots/08b-role-permissions.png`.*
+
+Additional captures: the Add-vehicle dialog (`03b-add-vehicle-dialog.png`) and the driver-scoped dashboard (`09-driver-dashboard.png`) provide extra evidence for CRUD and RBAC.
 
 ---
 
@@ -704,8 +738,8 @@ Full contracts are in [`API.md`](API.md).
 ### Appendix D — Environment variables
 
 ```env
-DATABASE_URL="postgresql://...pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1"
-DIRECT_URL="postgresql://...pooler.supabase.com:5432/postgres"
+DATABASE_URL="postgresql://...pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=5&sslmode=require"
+DIRECT_URL="postgresql://...pooler.supabase.com:5432/postgres?sslmode=require"
 JWT_SECRET="<48-byte-random-hex>"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```

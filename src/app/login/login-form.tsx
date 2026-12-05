@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, LogIn, ShieldCheck, Truck } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,7 +15,6 @@ const DEMO_ACCOUNTS = [
 ];
 
 export function LoginForm({ next }: { next: string }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -46,10 +44,11 @@ export function LoginForm({ next }: { next: string }) {
       }
 
       toast.success(`Welcome back, ${payload.data?.name?.split(" ")[0] ?? "there"}!`, {
-        description: "Redirecting to your workspace…",
+        description: "Opening your workspace…",
       });
-      router.push(next);
-      router.refresh();
+      // A full navigation guarantees the new httpOnly session cookie is sent
+      // before the protected layout renders.
+      window.location.assign(next);
     } catch {
       setError("Network error. Please check your connection and try again.");
     } finally {

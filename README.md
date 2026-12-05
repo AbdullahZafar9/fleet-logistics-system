@@ -190,7 +190,7 @@ npm install
 1. Create a new Supabase project (choose the region closest to Pakistan, e.g. `ap-south-1`).
 2. Open **Project Settings → Database → Connection string**.
 3. Copy two URLs:
-   - **Transaction pooler (port 6543)** → `DATABASE_URL` (append `?pgbouncer=true&connection_limit=1`)
+   - **Transaction pooler (port 6543)** → `DATABASE_URL` (append `?pgbouncer=true&connection_limit=5&sslmode=require`)
    - **Session/direct (port 5432)** → `DIRECT_URL`
 4. Copy `.env.example` to `.env` and fill in the values.
 
@@ -199,8 +199,8 @@ cp .env.example .env
 ```
 
 ```env
-DATABASE_URL="postgresql://postgres.[REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1"
-DIRECT_URL="postgresql://postgres.[REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres"
+DATABASE_URL="postgresql://postgres.[REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=5&sslmode=require"
+DIRECT_URL="postgresql://postgres.[REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres?sslmode=require"
 JWT_SECRET="generate-a-48-byte-random-hex-string"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
@@ -228,6 +228,14 @@ npm run dev
 ```
 
 Open **http://localhost:3000** → redirected to `/login`.
+
+### Troubleshooting database connectivity
+
+| Symptom | Fix |
+| --- | --- |
+| `P1001 Can't reach database server` | Confirm the project is not paused in Supabase, and copy the pooler host exactly from **Settings → Database** (`aws-0` vs `aws-1` can differ). URL-encode special characters in the password. |
+| `self-signed certificate in certificate chain` | A corporate/university proxy is intercepting TLS. Use a normal network or mobile hotspot. For a local-only demo, you can append `sslmode=no-verify` to `DATABASE_URL`; never use that setting in production. |
+| Queries time out or connections drop | The examples use `connection_limit=5`. On slow or proxied networks, reduce to `connection_limit=3` and add `pool_timeout=30`. |
 
 ### Available scripts
 
@@ -332,18 +340,20 @@ See [`docs/API.md`](docs/API.md) for request bodies and examples.
 
 ## Screens & demo flow
 
-The full screenshot checklist is in [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md), and a timed narration script is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+### Screenshot gallery
 
-**Suggested 8 screenshots**
+All images are in [`docs/screenshots/`](docs/screenshots) and were captured at 1440×900 against the seeded database.
 
-1. Login with demo role autofill
-2. Admin dashboard (KPIs + four charts)
-3. Vehicle registry with add/edit dialog
-4. Driver roster with licence alerts
-5. Dispatch board / new trip dialog
-6. Trip detail with live map and timeline
-7. Maintenance board with overdue alert
-8. Reports page with Excel exports
+| | |
+| --- | --- |
+| ![Login](docs/screenshots/01-login.png) **Login** — role autofill chips | ![Admin dashboard](docs/screenshots/02-dashboard-admin.png) **Admin dashboard** — KPIs + four charts |
+| ![Vehicle registry](docs/screenshots/03-vehicles.png) **Vehicle registry** — statuses + insurance alerts | ![Trip detail](docs/screenshots/04-trip-detail.png) **Trip detail** — live route + lifecycle actions |
+| ![Live map](docs/screenshots/05-live-map.png) **Live map** — active vehicles | ![Maintenance](docs/screenshots/06-maintenance.png) **Maintenance** — overdue radar + actions |
+| ![Reports](docs/screenshots/07-reports.png) **Reports** — charts + Excel exports | ![Users and roles](docs/screenshots/08-users-roles.png) **Users & roles** — accounts + RBAC |
+
+Extra captures: [`03b-add-vehicle-dialog.png`](docs/screenshots/03b-add-vehicle-dialog.png), [`08b-role-permissions.png`](docs/screenshots/08b-role-permissions.png) and [`09-driver-dashboard.png`](docs/screenshots/09-driver-dashboard.png).
+
+The full capture checklist is in [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md), and a timed narration script is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 **Suggested demo path (2–3 minutes)**
 

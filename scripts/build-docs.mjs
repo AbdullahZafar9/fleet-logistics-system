@@ -23,7 +23,7 @@ if (!existsSync(sourcePath)) {
 let markdown = readFileSync(sourcePath, "utf8");
 
 // Embed local images as data URIs so Chrome needs no file access and the PDF is portable.
-markdown = markdown.replace(/!\[([^\]]*)\]\((assets\/[^)]+)\)/g, (_, alt, relative) => {
+markdown = markdown.replace(/!\[([^\]]*)\]\(((?:assets|screenshots)\/[^)]+)\)/g, (_, alt, relative) => {
   const imagePath = join(docsDir, relative);
   if (!existsSync(imagePath)) {
     console.warn(`Warning: image not found, keeping relative path: ${relative}`);
