@@ -162,18 +162,19 @@ export function TripsClient({
   }
 
   function chooseCity(which: "origin" | "destination", name: string) {
-    const origin = cities.find((city) => city.name === name);
-    const destination = cities.find((city) => city.name === form.destinationName);
-
     setForm((current) => {
       const next = {
         ...current,
         [which === "origin" ? "originName" : "destinationName"]: name,
       };
-      const from = which === "origin" ? origin : cities.find((city) => city.name === current.originName);
-      const to = which === "destination" ? destination : cities.find((city) => city.name === next.destinationName);
-      if (from && to && from.name !== to.name) {
-        next.distanceKm = String(haversine(from, to));
+      const origin = cities.find((city) =>
+        city.name === (which === "origin" ? name : current.originName),
+      );
+      const destination = cities.find((city) =>
+        city.name === (which === "destination" ? name : current.destinationName),
+      );
+      if (origin && destination && origin.name !== destination.name) {
+        next.distanceKm = String(haversine(origin, destination));
       }
       return next;
     });
