@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/api/auth/logout");
 
   const unreadCount = await prisma.notification.count({
     where: { userId: user.id, isRead: false },

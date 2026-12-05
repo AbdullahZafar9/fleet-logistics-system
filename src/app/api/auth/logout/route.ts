@@ -6,3 +6,8 @@ export async function POST() {
   await clearSessionCookie();
   return NextResponse.json({ data: { success: true } });
 }
+
+export async function GET(request: Request) {
+  await clearSessionCookie();
+  return NextResponse.redirect(new URL("/login", request.url));
+}

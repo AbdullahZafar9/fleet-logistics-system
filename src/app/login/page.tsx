@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Truck, ShieldCheck, MapPinned, Fuel, Wrench, ArrowUpRight } from "lucide-react";
 
-import { getSession } from "@/lib/auth";
+import { getCurrentUser, getSession } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
 export const metadata = {
@@ -20,11 +20,15 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
-  const session = await getSession();
-  if (session) redirect("/dashboard");
-
   const { next } = await searchParams;
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+
+  const session = await getSession();
+  if (session) {
+    const user = await getCurrentUser();
+    if (user) redirect(safeNext);
+    redirect("/api/auth/logout");
+  }
 
   return (
     <main className="grid min-h-screen bg-slate-950 lg:grid-cols-[1.05fr_1fr]">
