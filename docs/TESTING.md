@@ -299,7 +299,7 @@ Smoke-test records were removed afterwards and the seed state was restored (18 t
 ## 16. Regression smoke script (5 minutes)
 
 1. Sign in as dispatcher.
-2. Create a trip 3 days out with an available vehicle/driver.
+2. Create a trip **tomorrow (or 4 days out)** with an available vehicle/driver; the seed already books days +2, +3, +5 and +6.
 3. Start it, send a ping, open the live map, complete it with proof.
 4. Log fuel for the vehicle; schedule and start maintenance; complete it.
 5. Open reports and download all three workbooks.

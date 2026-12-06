@@ -2,7 +2,7 @@ import { Role } from "@prisma/client";
 
 import { requireApiRole } from "@/lib/auth";
 import { handleApiError, jsonError, jsonOk, parseBody } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { prisma, transaction } from "@/lib/db";
 import { driverUpdateSchema } from "@/lib/validators";
 
 export async function GET(
@@ -46,7 +46,7 @@ export async function PATCH(
   try {
     const payload = await parseBody(request, driverUpdateSchema);
 
-    const driver = await prisma.$transaction(async (tx) => {
+    const driver = await transaction(async (tx) => {
       const profile = await tx.driverProfile.update({
         where: { id },
         data: {

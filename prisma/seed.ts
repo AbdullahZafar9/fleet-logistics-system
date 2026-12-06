@@ -326,7 +326,26 @@ async function main() {
   console.log("  Driver:     driver1@fleetflow.pk / Driver@123");
 }
 
-main()
+async function runWithRetry(attempts = 4) {
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await main();
+      return;
+    } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
+      const message = error instanceof Error ? error.message : "";
+      const retryable =
+        ["P1001", "P1002", "P1017"].includes(code ?? "") ||
+        /Can't reach database server|Connection pool|SELF_SIGNED_CERT|ECONNRESET|ETIMEDOUT/i.test(message);
+
+      if (!retryable || attempt === attempts) throw error;
+      console.warn(`Seed hit a transient database error (attempt ${attempt}/${attempts}); retrying...`);
+      await new Promise((resolve) => setTimeout(resolve, 1_000 * attempt));
+    }
+  }
+}
+
+runWithRetry()
   .catch((error) => {
     console.error(error);
     process.exit(1);

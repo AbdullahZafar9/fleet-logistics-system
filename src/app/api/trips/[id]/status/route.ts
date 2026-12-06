@@ -2,7 +2,7 @@ import { Role, TripStatus } from "@prisma/client";
 
 import { requireApiRole } from "@/lib/auth";
 import { handleApiError, jsonError, jsonOk, parseBody } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { transaction } from "@/lib/db";
 import { findTripForUser } from "@/lib/trip-access";
 import { tripStatusSchema } from "@/lib/validators";
 
@@ -44,7 +44,7 @@ export async function POST(
     }
 
     const now = new Date();
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await transaction(async (tx) => {
       const data: {
         status: TripStatus;
         startedAt?: Date;

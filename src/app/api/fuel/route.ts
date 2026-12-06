@@ -2,7 +2,7 @@ import { Prisma, Role } from "@prisma/client";
 
 import { requireApiRole } from "@/lib/auth";
 import { handleApiError, jsonError, jsonOk, parseBody } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { prisma, transaction } from "@/lib/db";
 import { fuelLogSchema } from "@/lib/validators";
 
 export async function GET(request: Request) {
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
     const totalCost = Math.round(payload.liters * payload.pricePerLiter * 100) / 100;
 
-    const log = await prisma.$transaction(async (tx) => {
+    const log = await transaction(async (tx) => {
       const created = await tx.fuelLog.create({
         data: {
           vehicleId: payload.vehicleId,

@@ -2,7 +2,7 @@ import { Prisma, Role, TripStatus } from "@prisma/client";
 
 import { requireApiRole } from "@/lib/auth";
 import { handleApiError, jsonError, jsonOk, parseBody } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { prisma, transaction } from "@/lib/db";
 import { tripSchema } from "@/lib/validators";
 
 const ACTIVE_STATUSES: TripStatus[] = ["SCHEDULED", "IN_PROGRESS"];
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
 
     const tripNumber = await nextTripNumber();
 
-    const trip = await prisma.$transaction(async (tx) => {
+    const trip = await transaction(async (tx) => {
       const created = await tx.trip.create({
         data: {
           tripNumber,

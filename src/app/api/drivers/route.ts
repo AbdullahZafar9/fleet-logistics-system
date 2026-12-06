@@ -2,7 +2,7 @@ import { Prisma, Role } from "@prisma/client";
 
 import { requireApiRole } from "@/lib/auth";
 import { handleApiError, jsonError, jsonOk, parseBody } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { prisma, transaction } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { driverCreateSchema } from "@/lib/validators";
 
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
 
     const passwordHash = await hashPassword(payload.password ?? "Driver@123");
 
-    const driver = await prisma.$transaction(async (tx) => {
+    const driver = await transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
           name: payload.name,

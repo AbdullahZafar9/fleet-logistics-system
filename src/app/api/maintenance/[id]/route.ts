@@ -2,7 +2,7 @@ import { Role } from "@prisma/client";
 
 import { requireApiRole } from "@/lib/auth";
 import { handleApiError, jsonError, jsonOk, parseBody } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { prisma, transaction } from "@/lib/db";
 import { maintenanceUpdateSchema } from "@/lib/validators";
 
 export async function PATCH(
@@ -26,7 +26,7 @@ export async function PATCH(
     const now = new Date();
     const nextStatus = payload.status ?? existing.status;
 
-    const item = await prisma.$transaction(async (tx) => {
+    const item = await transaction(async (tx) => {
       const updated = await tx.maintenance.update({
         where: { id },
         data: {

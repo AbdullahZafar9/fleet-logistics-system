@@ -143,6 +143,8 @@ Open **http://localhost:3000**. `db:seed` replaces the existing demo rows.
 
 If Prisma reports `P1001 Can't reach database server`, wake the Supabase project and copy the pooler host exactly from the dashboard.
 
+> **Connection tips:** the template uses the transaction pooler (`:6543`). A long-running local server can use the session pooler (`:5432`) with `sslmode=require` for steadier connections. If your network intercepts TLS and you see bursts of `P1001` or `SELF_SIGNED_CERT_IN_CHAIN`, `sslmode=no-verify` works for local debugging only — never ship it. The Prisma client retries transient `P1001`/`P1002`/`P1017` errors with exponential backoff.
+
 | Script | Purpose |
 | --- | --- |
 | `npm run dev` | Development server |

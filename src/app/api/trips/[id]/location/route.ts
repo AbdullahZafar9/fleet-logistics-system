@@ -1,6 +1,6 @@
 import { requireApiRole } from "@/lib/auth";
 import { handleApiError, jsonError, jsonOk, parseBody } from "@/lib/api";
-import { prisma } from "@/lib/db";
+import { transaction } from "@/lib/db";
 import { findTripForUser } from "@/lib/trip-access";
 import { tripLocationSchema } from "@/lib/validators";
 
@@ -23,7 +23,7 @@ export async function POST(
   try {
     const payload = await parseBody(request, tripLocationSchema);
 
-    const location = await prisma.$transaction(async (tx) => {
+    const location = await transaction(async (tx) => {
       const created = await tx.tripLocation.create({
         data: {
           tripId: id,
